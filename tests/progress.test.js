@@ -80,6 +80,13 @@ test('backup accepts an 80-character name and rejects longer names',()=>{
  assert.equal(validateProgress(progress,catalog).name,progress.name);
  assert.throws(()=>validateProgress({...progress,name:progress.name+'B'},catalog),/Backup inválido/);
 });
+test('updating a course leaves the previous progress unchanged',()=>{
+ const original={...emptyProgress(),statuses:{'core-01':'planned'}};
+ const updated=updateCourseStatus(catalog,original,'core-01','completed');
+ assert.equal(original.statuses['core-01'],'planned');
+ assert.equal(updated.statuses['core-01'],'completed');
+ assert.notEqual(updated.statuses,original.statuses);
+});
 test('backup round-trip preserves profile, project choices and all records',()=>{
  const p=emptyProgress();p.name='João';p.statuses={'core-01':'completed','ciencia-1':'completed','tecnologia-2':'planned'};p.activities=[activity('activity-16',12.5)];
  assert.deepEqual(validateProgress(JSON.parse(JSON.stringify(p)),catalog),p);
